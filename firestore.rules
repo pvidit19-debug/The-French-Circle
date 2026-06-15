@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // -- Users Collection Rules --
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId)
+                    && request.resource.data.userId == userId
+                    && request.resource.data.email is string
+                    && request.resource.data.displayName is string;
+      allow update: if isOwner(userId)
+                    && request.resource.data.userId == userId
+                    && request.resource.data.email == resource.data.email;
+      allow delete: if false; // Users cannot delete accounts directly
+    }
+
+    // -- Bookings Collection Rules --
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() 
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.tutorName is string
+                    && request.resource.data.sessionDate is string
+                    && request.resource.data.sessionTime is string;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    function isValidMilestone(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId.size() <= 128
+        && data.userName is string && data.userName.size() <= 128
+        && data.title is string && data.title.size() <= 300
+        && data.description is string && data.description.size() <= 1500
+        && data.category is string && data.category.size() <= 64
+        && data.badge is string && data.badge.size() <= 64
+        && data.likes is list
+        && data.comments is list
+        && data.createdAt is string && data.createdAt.size() <= 128;
+    }
+
+    // -- Courses Collection Rules --
+    match /courses/{enrollmentId} {
+      allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn()
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.courseId is string;
+      allow update: if false; // Unlocked courses cannot be modified usually
+      allow delete: if false;
+    }
+
+    // -- Milestones Collection Rules --
+    match /milestones/{milestoneId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+                    && request.resource.data.userId == request.auth.uid
+                    && isValidMilestone(request.resource.data);
+      allow update: if isSignedIn() && isValidMilestone(request.resource.data) && (
+                      // Action 1: Toggle Like (any signed-in user can touch 'likes' array)
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) ||
+                      // Action 2: Add Comment (any signed-in user can touch 'comments' array)
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments']) ||
+                      // Action 3: Owner edit (can change title, description, category, and badge)
+                      (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'category', 'badge']))
+                    );
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

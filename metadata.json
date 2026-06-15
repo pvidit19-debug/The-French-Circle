@@ -1,0 +1,6 @@
+{
+  "name": "The French Circle",
+  "description": "An elegant, minimalist Parisian learning circle for French mastery, featuring structured roadmap tiers, flippable Atelier cards, Stella AI companion, aligned library prose, and micro-vocal labs.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

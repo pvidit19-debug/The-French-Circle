@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Premium French Circle Student Profile",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Authentication User UID"
+        },
+        "email": {
+          "type": "string",
+          "description": "Student email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Primary display name"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile picture URL"
+        },
+        "points": {
+          "type": "integer",
+          "description": "Linguistic academic score"
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive days of engagement"
+        },
+        "role": {
+          "type": "string",
+          "description": "Tier of member: patron, elite, standard",
+          "enum": ["standard", "elite", "patron"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Enrollment creation ISO timestamp"
+        }
+      },
+      "required": ["userId", "email", "displayName", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Course and session bookings with Academic Tutors",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Primary booking identifier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Student userId"
+        },
+        "tutorName": {
+          "type": "string",
+          "description": "Name of the professor, e.g., Vidhi Patel"
+        },
+        "sessionDate": {
+          "type": "string",
+          "description": "Chosen lesson date"
+        },
+        "sessionTime": {
+          "type": "string",
+          "description": "Chosen hour"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Specific learning goals"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of learning appointment",
+          "enum": ["booked", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Booking submission timestamp"
+        }
+      },
+      "required": ["id", "userId", "tutorName", "sessionDate", "sessionTime", "status"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Enrolled academic French training syllabus",
+      "type": "object",
+      "properties": {
+        "courseId": {
+          "type": "string",
+          "description": "ID of the curriculum tier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Student userId"
+        },
+        "enrolledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Unlock/payment timestamp"
+        },
+        "academicTier": {
+          "type": "string",
+          "description": "Vocabulary level group"
+        }
+      },
+      "required": ["courseId", "userId", "academicTier", "enrolledAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Student achievement post on the French Academic Community Wall",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Primary unique post identifier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Student UID who posted"
+        },
+        "userName": {
+          "type": "string",
+          "description": "Display name of student"
+        },
+        "userPhoto": {
+          "type": "string",
+          "description": "Student profile photo URL"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short headline or achievement name"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed text of the milestone"
+        },
+        "category": {
+          "type": "string",
+          "description": "Tag: streak, vocabulary, course, grammar, pronunciation, other"
+        },
+        "badge": {
+          "type": "string",
+          "description": "Seal style: crest, laurel, torch, compass"
+        },
+        "likes": {
+          "type": "array",
+          "description": "UID list of students who liked the milestone"
+        },
+        "comments": {
+          "type": "array",
+          "description": "Structured academic comments or expressions of support"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Publication timestamp"
+        }
+      },
+      "required": ["id", "userId", "userName", "title", "description", "category", "likes", "comments", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Student profiles indexed by direct Auth UID"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Lesson appointments with our expert educators"
+    },
+    "/courses/{enrollmentId}": {
+      "schema": "Course",
+      "description": "Syllabus tiers unlocked by the student"
+    },
+    "/milestones/{milestoneId}": {
+      "schema": "Milestone",
+      "description": "Public academic progress posts and student interactions"
+    }
+  }
+}

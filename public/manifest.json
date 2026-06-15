@@ -1,0 +1,22 @@
+{
+  "short_name": "French Circle",
+  "name": "The French Circle - Parisian Academy",
+  "description": "An elegant Parisian learning circle for high-fidelity French mastery.",
+  "start_url": "/",
+  "background_color": "#0A1C3F",
+  "theme_color": "#0A1C3F",
+  "display": "standalone",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=192&auto=format&fit=crop",
+      "type": "image/jpeg",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=512&auto=format&fit=crop",
+      "type": "image/jpeg",
+      "sizes": "512x512"
+    }
+  ]
+}
